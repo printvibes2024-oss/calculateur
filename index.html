@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculateur Atelier Sacs (DA)</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="Calcul par tranches cumulées en Dinars Algériens">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atelier Sacs">
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--muted:#f8fafc;--tx:#0f172a;--tx2:#475569;--tx3:#64748b;--bd:#cbd5e1;--bd2:#e2e8f0;--pri:#0f766e;--prl:#f0fdfa;--green:#16a34a;--red:#dc2626;--redbg:#fef2f2;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#131c2e;--muted:#1a2538;--tx:#e8eef7;--tx2:#b4c0d3;--tx3:#8b99ae;--bd:#2f3d56;--bd2:#243149;--prl:#10302e;--redbg:#3a1618;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+.mono{font-family:var(--mono)}.hidden{display:none!important}
+header{background:linear-gradient(135deg,#115e59,#0d9488);color:#fff;padding:14px 16px}
+.hin{max-width:1140px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:18px}.sub{margin:2px 0 0;font-size:12px;opacity:.9}
+main{max-width:1140px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--bd2);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+h2{margin:0;font-size:15px}.desc{margin:2px 0 0;font-size:12px;color:var(--tx3)}
+.g3,.g2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}}
+label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--tx2);margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid var(--bd);border-radius:12px;background:var(--muted);color:var(--tx);font-size:14px;padding:10px 12px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:0}
+textarea{font-family:var(--mono);font-size:13px;min-height:130px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--bd);border-radius:12px;font:700 13px system-ui,sans-serif;padding:10px 14px;cursor:pointer;background:var(--muted);color:var(--tx)}
+.btn:hover{filter:brightness(.95)}
+.btn.gh{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);color:#fff}
+.btn.dg{background:var(--redbg);border-color:#fecaca;color:var(--red)}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff;padding:12px 18px;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.badge{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:var(--bd2);color:var(--tx2)}
+.kpi{background:var(--card);border:1px solid var(--bd2);border-radius:16px;padding:16px}
+.kpi.hl{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;border-color:#0f766e}
+.kl{margin:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.8}
+.kv{font-family:var(--mono);font-size:24px;font-weight:800;margin:4px 0}
+.ks{margin:0;font-size:12px;opacity:.8}
+.track{height:10px;background:var(--bd2);border-radius:999px;overflow:hidden;display:flex;margin:10px 0 8px}
+.track div{height:100%;transition:width .25s}
+.leg{display:flex;justify-content:space-between;font-size:11px;font-weight:700}
+.rates{background:var(--prl);border:1px solid #5eead4;border-radius:12px;padding:14px;margin-bottom:14px}
+.tw{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:780px;font-size:13px}
+th{background:var(--muted);color:var(--tx2);font-size:11px;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:10px;border-bottom:1px solid var(--bd)}
+td{padding:10px;border-bottom:1px solid var(--bd2);vertical-align:middle}
+tfoot td{background:var(--prl);border-top:2px solid #5eead4;font-weight:800}
+.r{text-align:right!important}.c{text-align:center!important}
+.rs{width:auto;padding:6px 8px;font-size:12px;font-weight:700}
+.pill{font-family:var(--mono);font-size:12px;background:var(--prl);border:1px solid #5eead4;border-radius:6px;padding:4px 8px;display:inline-block}
+pre{background:#0f172a;color:#6ee7b7;font-family:var(--mono);font-size:13px;line-height:1.6;padding:14px 16px;border-radius:12px;white-space:pre-wrap;word-break:break-word;margin:0;user-select:all}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+footer{text-align:center;font-size:12px;color:var(--tx3);padding:0 16px 24px}
+</style>
+</head>
+<body>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<header><div class="hin">
+<div><h1>Calculateur Atelier Sacs (DA)</h1><p class="sub">Calcul par tranches cumulées en Dinars Algériens</p></div>
+<button id="toggleRatesBtn" type="button" class="btn gh">Barème &amp; Seuils</button>
+</div></header>
+<main>
+<section id="ratesSection" class="card hidden">
+<div class="row"><div><h2>Barème tarifaire &amp; seuils cumulés (DA)</h2><p class="desc">Modifiez les tranches ou les prix unitaires. Enregistrement automatique.</p></div>
+<button id="resetRatesBtn" type="button" class="btn dg">Réinitialiser le barème</button></div>
+<div class="rates"><div class="g2">
+<div><label for="t1">Fin tranche 1 / début tranche 2 (pcs)</label><input id="t1" type="number" min="1" step="1" class="mono"></div>
+<div><label for="t2">Fin tranche 2 / début tranche 3 (pcs)</label><input id="t2" type="number" min="2" step="1" class="mono"></div>
+</div></div>
+<div class="tw"><table style="min-width:520px"><thead><tr><th>Type de sac</th><th id="th1" class="c"></th><th id="th2" class="c"></th><th id="th3" class="c"></th></tr></thead>
+<tbody>
+<tr><td><b>Boite et kraft</b></td><td><input type="number" step="0.1" min="0" data-type="kraft" data-tier="t1" class="mono r rf"></td><td><input type="number" step="0.1" min="0" data-type="kraft" data-tier="t2" class="mono r rf"></td><td><input type="number" step="0.1" min="0" data-type="kraft" data-tier="t3" class="mono r rf"></td></tr>
+<tr><td><b>Sac shopping plastique</b></td><td><input type="number" step="0.1" min="0" data-type="shopping" data-tier="t1" class="mono r rf"></td><td><input type="number" step="0.1" min="0" data-type="shopping" data-tier="t2" class="mono r rf"></td><td><input type="number" step="0.1" min="0" data-type="shopping" data-tier="t3" class="mono r rf"></td></tr>
+<tr><td><b>Sac plastique expedition</b></td><td><input type="number" step="0.1" min="0" data-type="expedition" data-tier="t1" class="mono r rf"></td><td><input type="number" step="0.1" min="0" data-type="expedition" data-tier="t2" class="mono r rf"></td><td><input type="number" step="0.1" min="0" data-type="expedition" data-tier="t3" class="mono r rf"></td></tr>
+</tbody></table></div>
+</section>
+
+<section class="card">
+<div style="margin-bottom:14px;max-width:420px"><label for="worker">Nom</label><input id="worker" type="text" value="" placeholder="Entrez votre nom" autocomplete="name"></div>
+<label for="paste">Zone de collage multi-lignes (« boutique ; dimension ; quantité ; couleur » ou format libre)</label>
+<textarea id="paste" placeholder="Collez vos lignes ici..."></textarea>
+<div class="bar"><div class="btns"><button id="clearBtn" type="button" class="btn dg">Effacer</button></div><span id="linesBadge" class="badge"></span></div>
+</section>
+
+<section class="g3">
+<div class="kpi"><p class="kl">Total pièces</p><p id="kQty" class="kv">0</p><p class="ks">Cumul global sur la liste</p></div>
+<div class="kpi hl"><p class="kl">Total à payer (DA)</p><p id="kAmt" class="kv">0,00 DA</p><p id="kSort" class="ks"></p></div>
+<div class="kpi"><p class="kl">Répartition par tranches</p>
+<div class="track"><div id="b1" style="background:#0d9488;width:0"></div><div id="b2" style="background:#f59e0b;width:0"></div><div id="b3" style="background:#e11d48;width:0"></div></div>
+<div class="leg"><span id="l1" style="color:#0d9488">T1: 0</span><span id="l2" style="color:#d97706">T2: 0</span><span id="l3" style="color:#e11d48">T3: 0</span></div></div>
+</section>
+
+<section class="card">
+<div class="row"><div><h2>Tableau détaillé de calcul</h2><p class="desc">Cumul avant, répartition par tranches, détail en DA et montant de chaque ligne.</p></div><span id="countBadge" class="badge"></span></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Ligne / Article</th><th class="c">Deuxième face</th><th class="c">Deuxième couleur (groupé par paquet)</th><th class="c">Deuxième couleur (un par un)</th><th>Type</th><th class="r">Quantité</th><th class="r">Cumul</th><th>Tranches</th><th>Détail calcul DA</th><th class="r">Montant DA</th></tr></thead>
+<tbody id="tbody"></tbody><tfoot id="tfoot"></tfoot></table></div>
+</section>
+
+<section class="card">
+<div class="row"><div><h2>Message détaillé prêt à envoyer</h2><p class="desc">Détail de chaque ligne et ligne TOTAL à la fin.</p></div>
+<div class="btns"><button id="csvBtn" type="button" class="btn">Exporter CSV (Excel)</button><button id="copyBtn" type="button" class="btn ok">Copier le message détaillé</button></div></div>
+<pre id="msg"></pre>
+</section>
+</main>
+<footer>Calculateur Atelier Sacs en Dinars Algériens (DA)</footer>
+
+<script>
+(function(){
+'use strict';
+var KEY='atelier_sacs_da_v1',NKEY='atelier_sacs_da_nom';
+var DEF={t1End:500,t2End:700,rates:{kraft:{t1:3,t2:3,t3:3},shopping:{t1:2,t2:2.5,t3:3},expedition:{t1:2.5,t2:3,t3:3}}};
+var TYPES={kraft:{label:'Boite et kraft',p:1},shopping:{label:'Sac shopping plastique',p:2},expedition:{label:'Sac plastique expedition',p:3}};
+function $(id){return document.getElementById(id)}
+function clone(){return JSON.parse(JSON.stringify(DEF))}
+function load(){
+ try{
+  var raw=window.localStorage&&window.localStorage.getItem(KEY);if(!raw)return clone();
+  var o=JSON.parse(raw),b=clone(),a=parseInt(o.t1End,10),c=parseInt(o.t2End,10);
+  if(a>0)b.t1End=a;
+  if(c>b.t1End)b.t2End=c;
+  ['kraft','shopping','expedition'].forEach(function(k){
+   if(o.rates&&o.rates[k]){['t1','t2','t3'].forEach(function(t){var v=parseFloat(o.rates[k][t]);if(!isNaN(v)&&v>=0)b.rates[k][t]=v})}
+  });
+  return b;
+ }catch(e){return clone()}
+}
+function save(){try{if(window.localStorage)window.localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var S=load(),over={},sc={},fc={},gc={},cur={rows:[],message:'',worker:'',totalQty:0,totalAmount:0};
+var rf=document.querySelectorAll('.rf'),timer=null;
+
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(timer);timer=setTimeout(function(){e.classList.remove('show')},2400)}
+function syncInputs(){
+ $('t1').value=S.t1End;$('t2').value=S.t2End;
+ $('th1').textContent='Tranche 1 (1–'+S.t1End+')';
+ $('th2').textContent='Tranche 2 ('+(S.t1End+1)+'–'+S.t2End+')';
+ $('th3').textContent='Tranche 3 (+'+S.t2End+')';
+ for(var i=0;i<rf.length;i++)rf[i].value=S.rates[rf[i].getAttribute('data-type')][rf[i].getAttribute('data-tier')];
+}
+function norm(s){s=String(s||'').toLowerCase();if(s.normalize)s=s.normalize('NFD').replace(/[̀-ͯ]/g,'');return s}
+var PLASTIC=['20x30','30x40','40x50','50x60'],SECOND=3;
+function detect(line){
+ var n=norm(line);
+ if(/\b(kraft|boite|boites|carton)\b/.test(n))return 'kraft';
+ var exp=/\d\s*exp(edition)?s?\b|\bexp(edition)?s?\b/.test(n);
+ var m=n.match(/(\d{1,3})\s*[x*\/]\s*(\d{1,3})(?!\d)/);
+ if(m){
+  if(exp)return 'expedition';
+  if(PLASTIC.indexOf(m[1]+'x'+m[2])>-1||PLASTIC.indexOf(m[2]+'x'+m[1])>-1)return 'shopping';
+  return 'kraft';
+ }
+ return exp?'expedition':'shopping';
+}
+function parse(text){
+ var L=String(text||'').split(/\r?\n/),out=[];
+ for(var i=0;i<L.length;i++){
+  var line=L[i].trim();if(!line)continue;
+  var n=norm(line);
+  if(n.indexOf('nom de boutique')===0||n.indexOf('travailleur :')===0||n.indexOf('total ')===0)continue;
+  var q=0;
+  if(line.indexOf(';')!==-1){
+   var parts=line.split(';'),m=(parts[2]||'').replace(/\s+/g,'').match(/(\d+)/);
+   if(m)q=parseInt(m[1],10);
+   else for(var p=0;p<parts.length;p++){var cp=(parts[p]||'').replace(/\s+/g,'');if(/^\d+$/.test(cp)){q=parseInt(cp,10);break}}
+  }else{
+   var w=line.replace(/\b\d{1,3}\s*[xX*\/]\s*\d{1,3}(?!\d)/g,' '),mq=w.match(/\b(\d+)\b/);
+   if(mq)q=parseInt(mq[1],10);
+  }
+  if(!q||isNaN(q)||q<=0)continue;
+  out.push({o:i,label:line,qty:q,type:over[i]||detect(line),sc:!!sc[i],fc:!!fc[i],gc:!!gc[i]});
+ }
+ return out;
+}
+function fInt(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+function fDA(a){var f=(Math.round(a*100)/100).toFixed(2).split('.');return f[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+f[1]+' DA'}
+function fRate(r){var x=Math.round(r*100)/100;return String(x).replace('.',',')}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function recalc(){
+ var worker=($('worker').value||'').trim()||'Nom';
+ var items=parse($('paste').value);
+ items.sort(function(a,b){var d=TYPES[a.type].p-TYPES[b.type].p;return d!==0?d:a.o-b.o});
+ var t1=Math.max(1,parseInt(S.t1End,10)||500),t2=Math.max(t1+1,parseInt(S.t2End,10)||700);
+ var cum=0,tq=0,ta=0,T1=0,T2=0,T3=0,rows=[];
+ var seq=items.concat(items.filter(function(x){return x.fc}).map(function(x){return {o:x.o,label:x.label+' (2e face)',qty:x.qty,type:x.type,sc:false,fc:false,gc:false,f2:true}}),items.filter(function(x){return x.gc}).map(function(x){return {o:x.o,label:x.label+' (2e couleur groupée)',qty:x.qty,type:x.type,sc:false,fc:false,gc:false,f2:true}}));
+ seq.forEach(function(it,i){
+  var s=cum,e=cum+it.qty;
+  var q1=Math.max(0,Math.min(e,t1)-Math.max(s,0));
+  var q2=Math.max(0,Math.min(e,t2)-Math.max(s,t1));
+  var q3=Math.max(0,e-Math.max(s,t2));
+  var r=S.rates[it.type],amt=q1*r.t1+q2*r.t2+q3*r.t3,cp=[],tp=[];
+  if(q1>0){cp.push(q1+'×'+fRate(r.t1)+' DA');tp.push('T1:'+q1)}
+  if(q2>0){cp.push(q2+'×'+fRate(r.t2)+' DA');tp.push('T2:'+q2)}
+  if(q3>0){cp.push(q3+'×'+fRate(r.t3)+' DA');tp.push('T3:'+q3)}
+  if(it.sc){amt+=it.qty*SECOND;cp.push(it.qty+'×'+SECOND+' DA (2e couleur)')}
+  cum=e;tq+=it.qty;ta+=amt;T1+=q1;T2+=q2;T3+=q3;
+  rows.push({num:i+1,o:it.o,label:it.label,type:it.type,sc:it.sc,fc:it.fc,gc:it.gc,f2:it.f2,qty:it.qty,before:s,after:e,tiers:tp.join(' + '),calc:cp.join(' + '),amount:amt});
+ });
+ var ml=[worker];
+ rows.forEach(function(r){ml.push(r.label+' ; '+TYPES[r.type].label+' ; '+r.calc+' => '+fDA(r.amount))});
+ ml.push('TOTAL '+worker.toUpperCase()+' : '+fInt(tq)+' pièces => '+fDA(ta));
+ cur={worker:worker,rows:rows,totalQty:tq,totalAmount:ta,T1:T1,T2:T2,T3:T3,
+  message:rows.length?ml.join('\n'):worker+'\nAucune ligne valide.\nTOTAL '+worker.toUpperCase()+' : 0 pièces => 0,00 DA'};
+ render();
+}
+function render(){
+ var rows=cur.rows,n=rows.length;
+ $('linesBadge').textContent=n+' ligne'+(n>1?'s':'')+' détectée'+(n>1?'s':'');
+ $('countBadge').textContent=n+' ligne'+(n>1?'s':'');
+ $('kQty').textContent=fInt(cur.totalQty);
+ $('kAmt').textContent=fDA(cur.totalAmount);
+ $('kSort').textContent='Tri optimal : Kraft → Shopping → Expédition';
+ var tq=cur.totalQty;
+ $('b1').style.width=tq?(cur.T1/tq*100).toFixed(2)+'%':'0';
+ $('b2').style.width=tq?(cur.T2/tq*100).toFixed(2)+'%':'0';
+ $('b3').style.width=tq?(cur.T3/tq*100).toFixed(2)+'%':'0';
+ $('l1').textContent='T1: '+fInt(cur.T1||0);$('l2').textContent='T2: '+fInt(cur.T2||0);$('l3').textContent='T3: '+fInt(cur.T3||0);
+ if(!n){
+  $('tbody').innerHTML='<tr><td colspan="11" class="c" style="padding:24px;color:var(--tx3)">Collez des lignes ci-dessus pour afficher le détail du calcul.</td></tr>';
+  $('tfoot').innerHTML='';
+ }else{
+  var h='';
+  rows.forEach(function(r){
+   h+='<tr><td class="mono" style="font-weight:700;color:var(--tx3)">'+r.num+'</td>'+
+   '<td style="font-weight:600">'+esc(r.label)+'</td>'+
+   '<td class="c">'+(r.f2?'':'<input type="checkbox" data-fc="'+r.o+'"'+(r.fc?' checked':'')+' style="width:20px;height:20px">')+'</td>'+
+   '<td class="c">'+(r.f2?'':'<input type="checkbox" data-gc="'+r.o+'"'+(r.gc?' checked':'')+' style="width:20px;height:20px">')+'</td>'+
+   '<td class="c">'+(r.f2?'':'<input type="checkbox" data-sc="'+r.o+'"'+(r.sc?' checked':'')+' style="width:20px;height:20px">')+'</td>'+
+   '<td>'+(r.f2?esc(TYPES[r.type].label):'')+'<select '+(r.f2?'hidden ':'')+'data-orig="'+r.o+'" class="rs">'+
+   '<option value="kraft"'+(r.type==='kraft'?' selected':'')+'>Boite et kraft</option>'+
+   '<option value="shopping"'+(r.type==='shopping'?' selected':'')+'>Sac shopping plastique</option>'+
+   '<option value="expedition"'+(r.type==='expedition'?' selected':'')+'>Sac plastique expedition</option></select></td>'+
+   '<td class="r mono" style="font-weight:700">'+fInt(r.qty)+'</td>'+
+   '<td class="r mono" style="font-size:12px;color:var(--tx3)">'+fInt(r.before)+' → '+fInt(r.after)+'</td>'+
+   '<td class="mono" style="font-size:12px">'+esc(r.tiers)+'</td>'+
+   '<td><span class="pill">'+esc(r.calc)+'</span></td>'+
+   '<td class="r mono" style="font-weight:800;white-space:nowrap">'+fDA(r.amount)+'</td></tr>';
+  });
+  $('tbody').innerHTML=h;
+  $('tfoot').innerHTML='<tr><td colspan="6">TOTAL GÉNÉRAL — '+esc(cur.worker.toUpperCase())+'</td><td class="r mono">'+fInt(tq)+'</td><td class="r">—</td><td class="mono" style="font-size:12px">T1:'+fInt(cur.T1)+' T2:'+fInt(cur.T2)+' T3:'+fInt(cur.T3)+'</td><td>Montant total à payer</td><td class="r mono" style="white-space:nowrap">'+fDA(cur.totalAmount)+'</td></tr>';
+ }
+ $('msg').textContent=cur.message;
+}
+function copyText(text){
+ var ta=document.createElement('textarea');
+ ta.value=text;ta.setAttribute('readonly','');
+ ta.style.cssText='position:fixed;top:0;left:-9999px;width:1px;min-height:0';
+ document.body.appendChild(ta);ta.focus();ta.select();
+ try{ta.setSelectionRange(0,ta.value.length)}catch(e){}
+ var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+ document.body.removeChild(ta);return ok;
+}
+
+$('toggleRatesBtn').addEventListener('click',function(){$('ratesSection').classList.toggle('hidden')});
+$('resetRatesBtn').addEventListener('click',function(){S=clone();save();syncInputs();recalc();toast('Barème réinitialisé')});
+$('t1').addEventListener('input',function(){
+ var v=parseInt(this.value,10);
+ if(!isNaN(v)&&v>0){S.t1End=v;if(S.t2End<=v)S.t2End=v+100;save();syncInputs();recalc()}
+});
+$('t2').addEventListener('input',function(){
+ var v=parseInt(this.value,10);
+ if(!isNaN(v)&&v>S.t1End){S.t2End=v;save();syncInputs();recalc()}
+});
+for(var i=0;i<rf.length;i++){
+ rf[i].addEventListener('input',function(){
+  var v=parseFloat(this.value);
+  if(!isNaN(v)&&v>=0){S.rates[this.getAttribute('data-type')][this.getAttribute('data-tier')]=v;save();recalc()}
+ });
+}
+$('worker').addEventListener('input',function(){try{if(window.localStorage)window.localStorage.setItem(NKEY,this.value.trim())}catch(e){}recalc()});
+$('paste').addEventListener('input',function(){over={};sc={};fc={};gc={};recalc()});
+$('tbody').addEventListener('change',function(e){
+ var t=e.target;
+ if(t&&t.getAttribute&&t.getAttribute('data-gc')!==null){gc[parseInt(t.getAttribute('data-gc'),10)]=t.checked;recalc();return}
+ if(t&&t.getAttribute&&t.getAttribute('data-fc')!==null){fc[parseInt(t.getAttribute('data-fc'),10)]=t.checked;recalc();return}
+ if(t&&t.getAttribute&&t.getAttribute('data-sc')!==null){sc[parseInt(t.getAttribute('data-sc'),10)]=t.checked;recalc();return}
+ if(t&&t.getAttribute&&t.getAttribute('data-orig')!==null){over[parseInt(t.getAttribute('data-orig'),10)]=t.value;recalc()}
+});
+$('clearBtn').addEventListener('click',function(){over={};sc={};fc={};gc={};$('paste').value='';recalc();toast('Zone effacée')});
+$('copyBtn').addEventListener('click',function(){
+ if(copyText(cur.message)){toast('Message détaillé copié');return}
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(cur.message).then(function(){toast('Message détaillé copié')},function(){toast('Sélectionnez le texte noir pour le copier')});return}}catch(e){}
+ toast('Sélectionnez le texte noir pour le copier');
+});
+$('csvBtn').addEventListener('click',function(){
+ if(!cur.rows.length){toast('Aucune ligne à exporter');return}
+ var q=function(v){return '"'+String(v).replace(/"/g,'""')+'"'};
+ var L=[['Nom','Ligne','Type','Quantite','Cumul Avant','Tranches','Detail Calcul','Montant (DA)'].join(';')];
+ cur.rows.forEach(function(r){
+  L.push([cur.worker,r.label,TYPES[r.type].label,r.qty,r.before,r.tiers,r.calc,r.amount.toFixed(2).replace('.',',')].map(q).join(';'));
+ });
+ L.push([q('TOTAL '+cur.worker.toUpperCase()),q(''),q(''),cur.totalQty,q(''),q(''),q(''),q(cur.totalAmount.toFixed(2).replace('.',','))].join(';'));
+ var blob=new Blob(['﻿'+L.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+ var url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='Calcul_Atelier_'+(cur.worker.replace(/[^a-zA-Z0-9_-]/g,'_')||'Atelier')+'.csv';
+ document.body.appendChild(a);a.click();document.body.removeChild(a);
+ setTimeout(function(){URL.revokeObjectURL(url)},500);
+ toast('Fichier CSV exporté');
+});
+
+try{var sn=window.localStorage&&window.localStorage.getItem(NKEY);if(sn)$('worker').value=sn}catch(e){}
+syncInputs();recalc();
+})();
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
