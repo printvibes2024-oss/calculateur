@@ -1,0 +1,28 @@
+name: icones
+on:
+  push:
+    paths: ['icons.b64']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  icones:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Creer les icones PNG Print Vibes
+        run: |
+          sed -n 1p icons.b64 | base64 -d > icon-512.png
+          sed -n 2p icons.b64 | base64 -d > icon-192.png
+          sha256sum icon-512.png icon-192.png
+          echo "1f4481f79d0445ce574e02fccd42fee8e5aa31da4c1590fb885f35f5b1c9db3a  icon-512.png" > sums.txt
+          echo "e076f05872f300915a5d7c2b3de20fbce7d41ca050d1f9618cc15e897db1a3c5  icon-192.png" >> sums.txt
+          sha256sum -c sums.txt
+          rm sums.txt icons.b64
+          python3 -c "import json; m=json.load(open('manifest.json')); m['icons']=[{'src':'icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]; json.dump(m,open('manifest.json','w'),ensure_ascii=False,indent=2)"
+          sed -i 's#href="icon.svg"#href="icon-192.png"#g; s#type="image/svg+xml" href="icon-192.png"#type="image/png" href="icon-192.png"#' index.html
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Icones PNG Print Vibes"
+          git push
